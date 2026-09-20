@@ -1,0 +1,48 @@
+<% content_for :title, "Task ##{@task.id}" %>
+<% content_for :boxed, true %>
+
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold">Task #<%= @task.id %></h1>
+    <p class="mt-1 text-slate-400"><%= @task.action %> on <%= @task.taskable_type %> #<%= @task.taskable_id %></p>
+  </div>
+  <%= status_badge @task.status %>
+</div>
+
+<dl class="mt-6 grid gap-4 sm:grid-cols-2">
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Maker</dt>
+    <dd class="mt-1"><%= @task.maker.email %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Checker</dt>
+    <dd class="mt-1"><%= @task.checker&.email || "—" %></dd>
+  </div>
+  <% if @task.comment.present? %>
+    <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:col-span-2">
+      <dt class="text-xs uppercase tracking-wide text-slate-400">Comment</dt>
+      <dd class="mt-1"><%= @task.comment %></dd>
+    </div>
+  <% end %>
+</dl>
+
+<% if @task.taskable.is_a?(Account) %>
+  <p class="mt-6">
+    <%= link_to "View account", account_path(@task.taskable), class: "text-teal-300 hover:text-teal-200" %>
+  </p>
+<% elsif @task.taskable.is_a?(Transaction) %>
+  <p class="mt-6">
+    <%= link_to "View transaction", account_transaction_path(@task.taskable.account, @task.taskable), class: "text-teal-300 hover:text-teal-200" %>
+  </p>
+<% end %>
+
+<% if @task.pending? && policy(@task).review? %>
+  <div class="mt-8 flex flex-wrap items-start gap-6">
+    <%= button_to "Approve", approve_task_path(@task), method: :patch, class: "rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 hover:bg-emerald-400" %>
+
+    <%= form_with model: @task, url: reject_task_path(@task), method: :patch, class: "flex flex-1 flex-col gap-2 sm:max-w-md" do |f| %>
+      <%= f.text_area :comment, rows: 3, placeholder: "Rejection comment (required)", class: "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" %>
+      <%= f.submit "Reject", class: "rounded-lg border border-rose-700 px-4 py-2 font-semibold text-rose-200 hover:bg-rose-950" %>
+    <% end %>
+  </div>
+<% end %>

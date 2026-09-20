@@ -1,0 +1,53 @@
+<% content_for :title, "Ledger · #{@account.name}" %>
+<% content_for :boxed, true %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @account.name %> ledger</h1>
+    <p class="mt-1 text-slate-400">Current balance <%= format_money @account.current_balance %></p>
+  </div>
+  <% if policy(Transaction.new(account: @account)).create? && @account.approved? %>
+    <%= link_to "New transaction", new_account_transaction_path(@account), class: "rounded-lg bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-300" %>
+  <% end %>
+</div>
+
+<%= form_with url: account_transactions_path(@account), method: :get, class: "mt-6 grid gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:grid-cols-6" do %>
+  <input type="date" name="date_from" value="<%= params[:date_from] %>" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm">
+  <input type="date" name="date_to" value="<%= params[:date_to] %>" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm">
+  <%= select_tag :transaction_type, options_for_select([""] + Transaction::TYPES, params[:transaction_type]), class: "rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" %>
+  <%= select_tag :category, options_for_select([""] + Transaction::CATEGORIES, params[:category]), class: "rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" %>
+  <%= select_tag :status, options_for_select([""] + Transaction::STATUSES, params[:status]), class: "rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" %>
+  <button class="rounded-lg border border-slate-700 px-3 py-2 text-sm hover:bg-slate-800">Filter</button>
+<% end %>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">Date</th>
+        <th class="px-4 py-3 font-medium">Type</th>
+        <th class="px-4 py-3 font-medium">Category</th>
+        <th class="px-4 py-3 font-medium">Reference</th>
+        <th class="px-4 py-3 font-medium text-right">Debit</th>
+        <th class="px-4 py-3 font-medium text-right">Credit</th>
+        <th class="px-4 py-3 font-medium text-right">Balance</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @transactions.each do |txn| %>
+        <tr>
+          <td class="px-4 py-3"><%= txn.transaction_date %></td>
+          <td class="px-4 py-3"><%= txn.transaction_type %></td>
+          <td class="px-4 py-3"><%= txn.category %></td>
+          <td class="px-4 py-3"><%= link_to txn.reference_id, account_transaction_path(@account, txn), class: "text-teal-300 hover:text-teal-200" %></td>
+          <td class="px-4 py-3 text-right font-mono"><%= txn.debit.to_d.positive? ? format_money(txn.debit_money) : "" %></td>
+          <td class="px-4 py-3 text-right font-mono"><%= txn.credit.to_d.positive? ? format_money(txn.credit_money) : "" %></td>
+          <td class="px-4 py-3 text-right font-mono"><%= format_money txn.balance_money %></td>
+          <td class="px-4 py-3"><%= status_badge txn.status %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-4"><%= paginate @transactions %></div>

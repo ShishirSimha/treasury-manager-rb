@@ -1,0 +1,15 @@
+owners_checking:
+  user: owner
+  name: Operating
+  account_type: checking
+  opening_balance: 1000.00
+  currency: INR
+  status: APPROVED
+
+owners_review:
+  user: owner
+  name: New savings
+  account_type: savings
+  opening_balance: 250.00
+  currency: INR
+  status: UNDER_REVIEW

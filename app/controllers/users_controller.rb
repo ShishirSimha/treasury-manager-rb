@@ -1,0 +1,64 @@
+class UsersController < ApplicationController
+  before_action :set_user, only: %i[show edit update destroy]
+
+  def index
+    authorize User
+    @users = policy_scope(User).order(:email).page(params[:page]).per(20)
+  end
+
+  def show
+    authorize @user
+  end
+
+  def new
+    @user = User.new
+    authorize @user
+  end
+
+  def create
+    @user = User.new(user_params)
+    authorize @user
+    if @user.save
+      redirect_to @user, notice: "User created."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+    authorize @user
+  end
+
+  def update
+    authorize @user
+    if @user.update(user_params)
+      redirect_to @user, notice: "User updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    authorize @user
+    @user.destroy!
+    redirect_to users_path, notice: "User deleted."
+  end
+
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def user_params
+    permitted = [ :email, :password, :password_confirmation ]
+    permitted << :admin if current_user.admin?
+    assigned = params.require(:user).permit(permitted)
+    assigned.delete(:admin) unless current_user.admin?
+    if assigned[:password].blank?
+      assigned.delete(:password)
+      assigned.delete(:password_confirmation)
+    end
+    assigned
+  end
+end

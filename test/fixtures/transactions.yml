@@ -1,0 +1,13 @@
+opening:
+  account: owners_checking
+  transaction_date: <%= Date.current %>
+  description: Opening balance
+  transaction_type: OPENING
+  category: OTHER
+  debit: 1000.00
+  credit: 0
+  balance: 1000.00
+  currency: INR
+  reference_id: OPENING-FIXTURE
+  status: ACTIVE
+  activated_at: <%= Time.current %>

@@ -1,0 +1,28 @@
+# PostgreSQL. All application tables live in the `treasury` schema.
+#
+# Development uses the existing `treasury` database.
+# Tests use a separate `treasury_test` database (same `treasury` schema,
+# created once — not dropped/recreated on every run).
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: 127.0.0.1
+  port: 5432
+  username: postgres
+  password: postgres
+  schema_search_path: treasury
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: treasury
+
+test:
+  <<: *default
+  database: treasury_test
+
+production:
+  <<: *default
+  database: treasury
+  password: <%= ENV.fetch("TREASURY_MANAGER_DATABASE_PASSWORD") { "postgres" } %>

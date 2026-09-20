@@ -1,0 +1,35 @@
+<% content_for :title, "Accounts" %>
+<% content_for :boxed, true %>
+
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Accounts</h1>
+  <%= link_to "New account", new_account_path, class: "rounded-lg bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-300" %>
+</div>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">Name</th>
+        <th class="px-4 py-3 font-medium">Type</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+        <th class="px-4 py-3 font-medium text-right">Balance</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @accounts.each do |account| %>
+        <tr>
+          <td class="px-4 py-3"><%= link_to account.name, account, class: "text-teal-300 hover:text-teal-200" %></td>
+          <td class="px-4 py-3 capitalize"><%= account.account_type.tr("_", " ") %></td>
+          <td class="px-4 py-3"><%= status_badge account.status %></td>
+          <td class="px-4 py-3 text-right font-mono"><%= format_money account.current_balance %></td>
+        </tr>
+      <% end %>
+      <% if @accounts.empty? %>
+        <tr>
+          <td colspan="4" class="px-4 py-8 text-center text-slate-400">No accounts yet. Open one to start the maker-checker flow.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
