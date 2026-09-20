@@ -1,0 +1,285 @@
+Title,Body,Labels,Status,Priority,Estimate
+"[TMS-1] Add Organization and backfill a single company","## Summary
+Add `Organization` and attach existing data to one company. Private instance — no org switcher, not multi-tenant SaaS.
+
+## Acceptance
+- [ ] `organizations` table (`name`, timestamps)
+- [ ] `Organization` model `has_many :users, :accounts`
+- [ ] Migration backfills a single org (e.g. Default Company)
+- [ ] Seed creates/finds that org
+- [ ] Tests boot against the org
+
+## Notes
+Foundation for company-owned cash. Do not add SaaS tenancy.
+
+See CORE_TMS_KERNEL.md.","core-tms,foundation",Todo,P0,3
+"[TMS-2] Add User.role and migrate admin boolean","## Summary
+Replace `admin` boolean as source of truth with `role`: `maker`, `checker`, `admin`, `auditor`.
+
+## Acceptance
+- [ ] `users.role` string, null: false, default `maker`
+- [ ] `admin: true` → `admin`; everyone else → `maker`
+- [ ] `User#admin?` is `role == ""admin""`
+- [ ] Helpers: `maker?`, `checker?`, `auditor?`
+- [ ] `belongs_to :organization`
+- [ ] Existing user tests updated
+
+## Notes
+Depends on TMS-1. Keep `admin?` for existing policy calls during the transition.","core-tms,foundation,access",Todo,P0,2
+"[TMS-3] Move Account ownership to organization + created_by","## Summary
+Bank accounts belong to the company. `created_by` is the maker. Drop personal owner `accounts.user_id`.
+
+## Acceptance
+- [ ] `accounts.organization_id` required
+- [ ] `accounts.created_by_id` required (FK users)
+- [ ] Backfill from current `user_id`
+- [ ] Remove `belongs_to :user` as owner
+- [ ] Create uses `organization.accounts.build(created_by: current_user)`
+- [ ] Keep statuses, opening CREATE task, deactivation, opening transaction, decimal(19,4), 2-decimal validation
+- [ ] Account types unchanged (`checking` / `savings` / `credit` / `money_market`)
+
+## Risks
+Policies, fixtures, and `current_user.accounts.build` all use `user_id` today.
+
+Depends on TMS-1, TMS-2.","core-tms,foundation",Todo,P0,5
+"[TMS-4] Scope all records and queries to the current user's organization","## Summary
+Users, accounts, counterparties, payments, tasks, and audit logs are org-scoped.
+
+## Acceptance
+- [ ] Current user only sees their organization's records
+- [ ] `policy_scope` / default scopes do not leak cross-org rows
+- [ ] New records set `organization` from `current_user.organization`
+- [ ] No org switcher UI
+
+Depends on TMS-3.","core-tms,foundation",Todo,P0,3
+"[TMS-5] Role-based policies for maker, checker, admin, auditor","## Summary
+Pundit policies use role, not personal account ownership.
+
+## Acceptance
+- [ ] Maker: create accounts, receipts, payments, counterparties
+- [ ] Checker: review tasks they did not make
+- [ ] Admin: user CRUD + checker abilities; cannot self-approve
+- [ ] Auditor: read-only accounts, ledger, tasks, cash position, audit log
+- [ ] Account index/show = org membership (not `account.user == user`)
+- [ ] Auditor cannot update, void, approve, or create
+
+Depends on TMS-2, TMS-4.","core-tms,access",Todo,P0,5
+"[TMS-6] Task review: checker or admin, never the maker","## Summary
+Defense in depth: policy and model both block self-approval.
+
+## Acceptance
+- [ ] `TaskPolicy#review?` = `(user.checker? || user.admin?) && record.maker_id != user.id`
+- [ ] `checker_must_differ_from_maker` stays on the model
+- [ ] `index?`/`show?` for checker, admin, and auditor (auditor read-only)
+- [ ] Maker cannot open approve even if they are later promoted without a second user
+
+Depends on TMS-5.","core-tms,access,checker-ux",Todo,P0,2
+"[TMS-7] Disable public registration; keep admin user create","## Summary
+Treasury is invite-only. Admin still creates users.
+
+## Acceptance
+- [ ] Remove Sign up from the nav
+- [ ] Registrations new/create not publicly usable (skip routes or 404)
+- [ ] Devise profile edit may remain for signed-in users
+- [ ] `UsersController#create` still works for admin
+- [ ] Role can be set on user create (admin only)
+
+Depends on TMS-5.","core-tms,access",Todo,P0,2
+"[TMS-8] Pending-task banner on account, payment, and counterparty show","## Summary
+After create, the maker must see that a checker is required — not a dead-end UNDER_REVIEW page.
+
+## Acceptance
+- [ ] Shared partial for the latest pending Task on the record
+- [ ] Maker copy: waiting for a checker; you cannot approve your own task
+- [ ] Link to the Task
+- [ ] Used on account show; wired for payment and counterparty show when those exist
+
+Depends on TMS-6.","core-tms,checker-ux",Todo,P0,3
+"[TMS-9] Approve and Reject on the record page when review?","## Summary
+Checkers should not have to hunt for /tasks/:id.
+
+## Acceptance
+- [ ] If `policy(task).review?` and pending, show Approve + Reject (comment required on reject) on account/payment/counterparty show
+- [ ] Same actions remain on Task show
+- [ ] Reject without comment redirects with alert (not 422)
+- [ ] Maker does not see the buttons
+
+Depends on TMS-8.","core-tms,checker-ux",Todo,P0,3
+"[TMS-10] Tasks nav and pending badge for checkers and admins","## Summary
+Tasks link is no longer admin-only.
+
+## Acceptance
+- [ ] Nav Tasks visible to `checker` and `admin`
+- [ ] Hidden from maker and auditor (auditor may get a read-only Tasks link if policy allows show)
+- [ ] Red badge = `Task.pending` count for the org
+- [ ] Auditor: read-only list if included; no approve
+
+Depends on TMS-6.","core-tms,checker-ux",Todo,P0,1
+"[TMS-11] Seed maker, checker, and admin users","## Summary
+A demo must be able to approve a CREATE without self-approval.
+
+## Acceptance
+- [ ] Seed org + `maker@treasury.local`, `checker@treasury.local`, `admin@treasury.local` (password documented)
+- [ ] Optional auditor seed
+- [ ] All in the same organization
+- [ ] README or seeds comment lists who approves whose work
+
+Depends on TMS-2.","core-tms,foundation",Todo,P0,1
+"[TMS-12] Add AuditLog model","## Summary
+Immutable-enough activity log for treasury actions.
+
+## Acceptance
+- [ ] `audit_logs`: organization, user, action, auditable (polymorphic), changeset jsonb, ip, created_at
+- [ ] `AuditLog.record!(...)` helper
+- [ ] Org-scoped; auditor can index
+
+Depends on TMS-1.","core-tms,audit",Todo,P1,2
+"[TMS-13] Record approve, reject, create, deactivate, void, user create","## Summary
+Write audit rows at the system boundary.
+
+## Acceptance
+- [ ] Task approve/reject
+- [ ] Account create/deactivate
+- [ ] Payment create
+- [ ] Counterparty bank change applied
+- [ ] Transaction void
+- [ ] User create
+- [ ] Stores actor, IP when a request exists
+
+Depends on TMS-12.","core-tms,audit",Todo,P1,3
+"[TMS-14] Counterparty CRUD and CREATE maker-checker task","## Summary
+Supplier/customer master with dual control on create.
+
+## Acceptance
+- [ ] Fields: name, kind (customer/supplier/other), bank_name, account_number, ifsc, currency
+- [ ] Status UNDER_REVIEW → APPROVED / REJECTED via Task CREATE
+- [ ] `task_approved!` / `task_rejected!` on Counterparty
+- [ ] Task.ACTIONS includes existing plus later PAY / CHANGE_BANK
+- [ ] Index/show/new/edit in the UI; nav link
+- [ ] Org-scoped
+
+Depends on TMS-4, TMS-6.","core-tms,counterparty",Todo,P1,5
+"[TMS-15] CHANGE_BANK: stage details, apply only on approve","## Summary
+Changing beneficiary bank details is the main fraud control.
+
+## Acceptance
+- [ ] Edit of bank fields on APPROVED counterparty does not write through
+- [ ] Stages `pending_bank_details` JSON; status PENDING_BANK_CHANGE
+- [ ] Raises Task action CHANGE_BANK
+- [ ] On approve: copy staged fields, clear pending, status APPROVED
+- [ ] On reject: discard staged fields, status APPROVED
+- [ ] Checker UX banner on counterparty show
+
+Depends on TMS-14.","core-tms,counterparty",Todo,P0,5
+"[TMS-16] Payments may target only APPROVED counterparties","## Summary
+Cannot pay an under-review or rejected beneficiary.
+
+## Acceptance
+- [ ] Payment form counterparties = APPROVED only
+- [ ] Model validation on counterparty status
+- [ ] PENDING_BANK_CHANGE counterparties cannot be selected for new payments
+
+Depends on TMS-14, TMS-17.","core-tms,counterparty,payments",Todo,P1,1
+"[TMS-17] Payment model and PAY task","## Summary
+Payment is the dual-controlled release. Always an outflow from a company bank account.
+
+## Acceptance
+- [ ] Payment: organization, account, counterparty, created_by, amount decimal(19,4), currency, payment_date, description, reference, status PENDING|APPROVED|REJECTED
+- [ ] Create raises Task action PAY
+- [ ] 2-decimal validation; step=0.01 in the form
+- [ ] Reject: status REJECTED, no ledger row
+- [ ] `has_one :transaction` (set on approve in TMS-18)
+- [ ] UI: index/show/new
+
+Depends on TMS-3, TMS-6, TMS-14.","core-tms,payments",Todo,P0,5
+"[TMS-18] Payments::Poster: one OUTFLOW, lock chain, no second Task","## Summary
+On PAY approve, post to the cash ledger using the existing balance engine.
+
+## Acceptance
+- [ ] `Payments::Poster` (or Payment#task_approved!) creates one OUTFLOW
+- [ ] Uses account.lock! and locking reads (same as BalanceCalculator)
+- [ ] Sets activated_at; does **not** create a second Task on the Transaction
+- [ ] Transaction may be created ACTIVE via BalanceCalculator.call on the new row, or equivalent
+- [ ] Unique reference_id e.g. PAY-{id}
+- [ ] Reject does not post
+- [ ] Does not reintroduce activation-order bugs
+
+Depends on TMS-17.","core-tms,payments",Todo,P0,5
+"[TMS-19] Freeze amount, date, and counterparty after submit","## Summary
+Strong params / model freeze after the payment is pending.
+
+## Acceptance
+- [ ] Update while PENDING permits description only
+- [ ] Forged amount/date/account/counterparty ignored
+- [ ] Test POSTs forged fields and asserts they did not change
+
+Depends on TMS-17.","core-tms,payments",Todo,P1,2
+"[TMS-20] New payment action; keep inflow / fee outflow form","## Summary
+Supplier payouts use Payment. Receipts and fees stay on the transaction form.
+
+## Acceptance
+- [ ] Account show: New payment (approved accounts)
+- [ ] Existing new transaction form remains for INFLOW and non-counterparty OUTFLOW
+- [ ] Nav: Payments
+
+Depends on TMS-18.","core-tms,payments",Todo,P1,2
+"[TMS-21] Cash position dashboard","## Summary
+Signed-in home for treasury: what is in each bank now.
+
+## Acceptance
+- [ ] Per-account book balance, status, currency
+- [ ] Totals by currency
+- [ ] Counts of pending payments and pending tasks
+- [ ] Visible to maker, checker, admin, auditor
+- [ ] Org-scoped
+
+Depends on TMS-3.","core-tms,dashboard",Todo,P0,3
+"[TMS-22] Redirect after sign-in to cash position","## Summary
+Landing page is cash position, not the marketing page or the raw account list.
+
+## Acceptance
+- [ ] `after_sign_in_path_for` → dashboard/cash position
+- [ ] `HomeController#index` still redirects signed-in users there
+- [ ] Marketing home remains for logged-out users
+
+Depends on TMS-21.","core-tms,dashboard",Todo,P1,1
+"[TMS-23] Organization fixtures; rewrite owner-only account tests","## Summary
+Tests must not assume Account belongs to a User as owner.
+
+## Acceptance
+- [ ] `organizations.yml` + org on users/accounts
+- [ ] AccountPolicy tests: org membership, not `users(:owner)` as exclusive owner
+- [ ] Controller tests use roles
+- [ ] Fixtures: admin, checker, maker, auditor
+
+Depends on TMS-5.","core-tms,tests",Todo,P0,3
+"[TMS-24] Tests: payment posts balance; CHANGE_BANK delayed apply","## Summary
+Ledger and beneficiary controls must be proven.
+
+## Acceptance
+- [ ] Approve PAY: account balance decreases by amount (GAAP: +debit −credit; outflow is credit)
+- [ ] Reject PAY: no transaction, balance unchanged
+- [ ] CHANGE_BANK: live IFSC unchanged until approve
+- [ ] Reject CHANGE_BANK: original details kept
+
+Depends on TMS-15, TMS-18.","core-tms,tests,payments,counterparty",Todo,P0,3
+"[TMS-25] Tests: maker cannot approve; auditor cannot approve","## Summary
+Cover the UX hole: self-approval and read-only auditor.
+
+## Acceptance
+- [ ] Maker PATCH approve → not authorized; task stays PENDING
+- [ ] Checker (different user) can approve
+- [ ] Auditor GET task show OK; PATCH approve forbidden
+- [ ] Account show has Approve only for review?
+
+Depends on TMS-6, TMS-9.","core-tms,tests,checker-ux",Todo,P0,2
+"[TMS-26] Concurrency test uses organization; locking still holds","## Summary
+Do not lose NFR-2 coverage when accounts move to org.
+
+## Acceptance
+- [ ] `use_transactional_tests = false` test still creates org + maker + two checkers
+- [ ] Concurrent PAY or inflow approvals produce a consistent activation-ordered chain
+- [ ] Thread count ≤ pool size minus 1
+- [ ] Teardown deletes org-scoped rows only as needed
+
+Depends on TMS-18.","core-tms,tests",Todo,P0,3
