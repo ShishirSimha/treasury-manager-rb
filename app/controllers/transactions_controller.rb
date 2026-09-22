@@ -61,7 +61,7 @@ class TransactionsController < ApplicationController
   private
 
   def set_account
-    @account = Account.find(params[:account_id])
+    @account = current_user.organization.accounts.find(params[:account_id])
   end
 
   def set_nested_transaction
@@ -69,7 +69,7 @@ class TransactionsController < ApplicationController
   end
 
   def set_void_transaction
-    @transaction = Transaction.find(params[:id])
+    @transaction = Transaction.joins(:account).where(accounts: { organization_id: current_user.organization_id }).find(params[:id])
   end
 
   def filtered_transactions

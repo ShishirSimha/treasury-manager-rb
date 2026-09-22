@@ -1,33 +1,27 @@
 class TransactionPolicy < ApplicationPolicy
   def index?
-    owner?
+    in_org?
   end
 
   def show?
-    owner?
+    in_org?
   end
 
   def create?
-    owner?
+    in_org? && (user.maker? || user.admin?)
   end
 
   def update?
-    owner? && record.active?
+    in_org? && (user.maker? || user.admin?) && record.active?
   end
 
   def void?
-    owner? && record.active?
+    in_org? && (user.maker? || user.admin?) && record.active?
   end
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      scope.joins(:account).where(accounts: { user_id: user.id })
+      scope.joins(:account).where(accounts: { organization_id: user.organization_id })
     end
-  end
-
-  private
-
-  def owner?
-    record.account.user_id == user.id
   end
 end

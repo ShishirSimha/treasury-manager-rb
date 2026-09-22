@@ -4,7 +4,7 @@
 <div class="flex items-center justify-between">
   <div>
     <h1 class="text-2xl font-semibold"><%= @user.email %></h1>
-    <p class="mt-1 text-slate-400"><%= @user.admin? ? "Admin" : "User" %></p>
+    <p class="mt-1 text-slate-400 capitalize"><%= @user.role %></p>
   </div>
   <div class="flex gap-3">
     <% if policy(@user).update? %>

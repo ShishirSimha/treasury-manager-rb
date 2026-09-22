@@ -8,7 +8,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "signed-in users are redirected to accounts" do
-    sign_in users(:owner)
+    sign_in users(:maker)
     get root_path
     assert_redirected_to accounts_path
   end

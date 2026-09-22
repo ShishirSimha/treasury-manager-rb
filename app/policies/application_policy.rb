@@ -50,4 +50,18 @@ class ApplicationPolicy
 
     attr_reader :user, :scope
   end
+
+  private
+
+  def in_org?
+    return false if user&.organization_id.blank?
+
+    if record.respond_to?(:organization_id)
+      record.organization_id == user.organization_id
+    elsif record.respond_to?(:account)
+      record.account.organization_id == user.organization_id
+    else
+      false
+    end
+  end
 end

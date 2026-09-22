@@ -8,10 +8,12 @@
       <% if user_signed_in? %>
         <%= link_to "Accounts", accounts_path, class: "text-slate-300 hover:text-white" %>
         <% if current_user.admin? %>
-          <%= link_to users_path, class: "text-slate-300 hover:text-white" do %>Users<% end %>
+          <%= link_to "Users", users_path, class: "text-slate-300 hover:text-white" %>
+        <% end %>
+        <% if current_user.can_review_tasks? || current_user.auditor? %>
           <%= link_to tasks_path, class: "relative text-slate-300 hover:text-white" do %>
             Tasks
-            <% if pending_task_count.positive? %>
+            <% if current_user.can_review_tasks? && pending_task_count.positive? %>
               <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold text-white"><%= pending_task_count %></span>
             <% end %>
           <% end %>
@@ -19,8 +21,7 @@
         <span class="hidden text-slate-400 sm:inline"><%= current_user.email %></span>
         <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "rounded-md border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800" %>
       <% else %>
-        <%= link_to "Sign in", new_user_session_path, class: "text-slate-300 hover:text-white" %>
-        <%= link_to "Sign up", new_user_registration_path, class: "rounded-md bg-teal-400 px-3 py-1.5 font-semibold text-slate-950 hover:bg-teal-300" %>
+        <%= link_to "Sign in", new_user_session_path, class: "rounded-md bg-teal-400 px-3 py-1.5 font-semibold text-slate-950 hover:bg-teal-300" %>
       <% end %>
     </div>
   </div>

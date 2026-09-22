@@ -4,7 +4,7 @@ class TransactionsCreatorTest < ActiveSupport::TestCase
   test "persists a pending transaction and raises a CREATE task" do
     txn = Transactions::Creator.new(
       account: accounts(:owners_checking),
-      maker: users(:owner),
+      maker: users(:maker),
       attributes: {
         transaction_date: Date.current,
         transaction_type: "INFLOW",
@@ -20,13 +20,13 @@ class TransactionsCreatorTest < ActiveSupport::TestCase
     assert_equal "PENDING", txn.status
     assert_nil txn.balance
     assert_equal "CREATE", txn.tasks.last.action
-    assert_equal users(:owner), txn.tasks.last.maker
+    assert_equal users(:maker), txn.tasks.last.maker
   end
 
   test "returns the unsaved transaction when invalid" do
     txn = Transactions::Creator.new(
       account: accounts(:owners_checking),
-      maker: users(:owner),
+      maker: users(:maker),
       attributes: {
         transaction_date: Date.current,
         transaction_type: "INFLOW",
@@ -39,6 +39,6 @@ class TransactionsCreatorTest < ActiveSupport::TestCase
 
     assert_not txn.persisted?
     assert txn.errors.any?
-    assert_equal 0, Task.where(action: "CREATE", maker: users(:owner)).where("id > ?", tasks(:create_review).id).count
+    assert_equal 0, Task.where(action: "CREATE", maker: users(:maker)).where("id > ?", tasks(:create_review).id).count
   end
 end

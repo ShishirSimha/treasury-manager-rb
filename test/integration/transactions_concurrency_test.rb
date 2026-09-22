@@ -6,10 +6,12 @@ class TransactionsConcurrencyTest < ActiveSupport::TestCase
   def setup
     super
     suffix = SecureRandom.hex(4)
-    @maker = User.create!(email: "maker-#{suffix}@example.com", password: "password123")
-    @admin_a = User.create!(email: "admin-a-#{suffix}@example.com", password: "password123", admin: true)
-    @admin_b = User.create!(email: "admin-b-#{suffix}@example.com", password: "password123", admin: true)
-    @account = @maker.accounts.create!(
+    @org = Organization.create!(name: "Lock Org #{suffix}")
+    @maker = @org.users.create!(email: "maker-#{suffix}@example.com", password: "password123", role: "maker")
+    @admin_a = @org.users.create!(email: "admin-a-#{suffix}@example.com", password: "password123", role: "admin")
+    @admin_b = @org.users.create!(email: "admin-b-#{suffix}@example.com", password: "password123", role: "checker")
+    @account = @org.accounts.create!(
+      created_by: @maker,
       name: "Lock #{suffix}",
       account_type: "checking",
       opening_balance: 1000,
@@ -38,6 +40,7 @@ class TransactionsConcurrencyTest < ActiveSupport::TestCase
       @account.delete
     end
     [ @maker, @admin_a, @admin_b ].compact.each(&:delete)
+    @org&.delete
     super
   end
 

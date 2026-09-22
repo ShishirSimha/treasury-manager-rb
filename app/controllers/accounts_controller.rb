@@ -9,15 +9,17 @@ class AccountsController < ApplicationController
   def show
     authorize @account
     @transactions = @account.transactions.ordered.page(params[:page]).per(10)
+    @pending_task = @account.pending_task
   end
 
   def new
-    @account = current_user.accounts.build
+    @account = current_user.organization.accounts.build(created_by: current_user)
     authorize @account
   end
 
   def create
-    @account = current_user.accounts.build(account_params)
+    @account = current_user.organization.accounts.build(account_params)
+    @account.created_by = current_user
     authorize @account
 
     Account.transaction do
@@ -77,7 +79,7 @@ class AccountsController < ApplicationController
   private
 
   def set_account
-    @account = Account.find(params[:id])
+    @account = current_user.organization.accounts.find(params[:id])
   end
 
   def account_params

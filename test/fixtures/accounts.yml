@@ -1,5 +1,6 @@
 owners_checking:
-  user: owner
+  organization: acme
+  created_by: maker
   name: Operating
   account_type: checking
   opening_balance: 1000.00
@@ -7,7 +8,8 @@ owners_checking:
   status: APPROVED
 
 owners_review:
-  user: owner
+  organization: acme
+  created_by: maker
   name: New savings
   account_type: savings
   opening_balance: 250.00

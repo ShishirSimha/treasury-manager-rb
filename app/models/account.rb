@@ -1,7 +1,8 @@
 class Account < ApplicationRecord
   include TwoDecimalMoney
 
-  belongs_to :user
+  belongs_to :organization
+  belongs_to :created_by, class_name: "User"
   has_many :tasks, as: :taskable, dependent: :destroy
   has_many :transactions, dependent: :destroy
 
@@ -50,6 +51,10 @@ class Account < ApplicationRecord
 
   def approved?
     status == "APPROVED"
+  end
+
+  def pending_task
+    tasks.pending.order(:id).last
   end
 
   private

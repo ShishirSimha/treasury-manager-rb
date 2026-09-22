@@ -3,7 +3,9 @@ require "test_helper"
 class UserTest < ActiveSupport::TestCase
   test "admin? is true for admins" do
     assert users(:admin).admin?
-    assert_not users(:owner).admin?
+    assert users(:checker).checker?
+    assert_not users(:maker).admin?
+    assert users(:auditor).auditor?
   end
 
   test "requires email and password" do

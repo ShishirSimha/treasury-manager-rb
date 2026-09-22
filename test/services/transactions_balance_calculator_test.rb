@@ -4,7 +4,7 @@ class TransactionsBalanceCalculatorTest < ActiveSupport::TestCase
   test "activates using previous + debit - credit" do
     txn = Transactions::Creator.new(
       account: accounts(:owners_checking),
-      maker: users(:owner),
+      maker: users(:maker),
       attributes: {
         transaction_date: Date.current,
         transaction_type: "OUTFLOW",
@@ -26,11 +26,11 @@ class TransactionsBalanceCalculatorTest < ActiveSupport::TestCase
   test "approval order not creation order determines the chain" do
     account = accounts(:owners_checking)
     first = Transactions::Creator.new(
-      account: account, maker: users(:owner),
+      account: account, maker: users(:maker),
       attributes: { transaction_date: Date.current, transaction_type: "INFLOW", category: "OTHER", debit: 200, credit: 0, reference_id: "A-FIRST" }
     ).call
     second = Transactions::Creator.new(
-      account: account, maker: users(:owner),
+      account: account, maker: users(:maker),
       attributes: { transaction_date: Date.current, transaction_type: "INFLOW", category: "OTHER", debit: 300, credit: 0, reference_id: "B-SECOND" }
     ).call
 

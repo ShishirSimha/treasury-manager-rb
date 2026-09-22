@@ -11,12 +11,12 @@ class UsersController < ApplicationController
   end
 
   def new
-    @user = User.new
+    @user = current_user.organization.users.build
     authorize @user
   end
 
   def create
-    @user = User.new(user_params)
+    @user = current_user.organization.users.build(user_params)
     authorize @user
     if @user.save
       redirect_to @user, notice: "User created."
@@ -47,14 +47,14 @@ class UsersController < ApplicationController
   private
 
   def set_user
-    @user = User.find(params[:id])
+    @user = current_user.organization.users.find(params[:id])
   end
 
   def user_params
     permitted = [ :email, :password, :password_confirmation ]
-    permitted << :admin if current_user.admin?
+    permitted << :role if current_user.admin?
     assigned = params.require(:user).permit(permitted)
-    assigned.delete(:admin) unless current_user.admin?
+    assigned.delete(:role) unless current_user.admin?
     if assigned[:password].blank?
       assigned.delete(:password)
       assigned.delete(:password_confirmation)

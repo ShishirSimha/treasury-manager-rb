@@ -1,19 +1,29 @@
 admin:
+  organization: acme
   email: admin@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
-  admin: true
+  role: admin
 
 checker:
+  organization: acme
   email: checker@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
-  admin: true
+  role: checker
 
-owner:
-  email: owner@example.com
+maker:
+  organization: acme
+  email: maker@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
-  admin: false
+  role: maker
+
+auditor:
+  organization: acme
+  email: auditor@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: auditor
 
 other:
+  organization: acme
   email: other@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
-  admin: false
+  role: maker

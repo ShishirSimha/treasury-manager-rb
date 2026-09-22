@@ -4,38 +4,32 @@ class AccountPolicy < ApplicationPolicy
   end
 
   def create?
-    true
+    user.maker? || user.admin?
   end
 
   def show?
-    owner? || user.admin?
+    in_org?
   end
 
   def update?
-    owner?
+    in_org? && (user.maker? || user.admin?)
   end
 
   def destroy?
-    owner?
+    in_org? && (user.maker? || user.admin?)
   end
 
   def deactivate?
-    owner? && record.status == "APPROVED"
+    in_org? && (user.maker? || user.admin?) && record.status == "APPROVED"
   end
 
   def adjust_balance?
-    user.admin? && record.status == "APPROVED"
+    in_org? && user.admin? && record.status == "APPROVED"
   end
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      user.admin? ? scope.all : scope.where(user: user)
+      scope.where(organization_id: user.organization_id)
     end
-  end
-
-  private
-
-  def owner?
-    record.user_id == user.id
   end
 end

@@ -21,6 +21,9 @@ module ApplicationHelper
   end
 
   def pending_task_count
-    @pending_task_count ||= Task.pending.count
+    @pending_task_count ||= Task.pending
+      .joins("INNER JOIN users makers ON makers.id = tasks.maker_id")
+      .where(makers: { organization_id: current_user.organization_id })
+      .count
   end
 end

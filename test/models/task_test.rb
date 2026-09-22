@@ -39,7 +39,7 @@ class TaskTest < ActiveSupport::TestCase
 
   test "rejecting deactivation restores APPROVED" do
     account = accounts(:owners_checking)
-    account.request_deactivation!(by: users(:owner))
+    account.request_deactivation!(by: users(:maker))
     task = account.tasks.order(:id).last
 
     task.reject!(by: users(:admin), comment: "Still needed")

@@ -19,7 +19,7 @@
       <% @users.each do |user| %>
         <tr>
           <td class="px-4 py-3"><%= link_to user.email, user, class: "text-teal-300 hover:text-teal-200" %></td>
-          <td class="px-4 py-3"><%= user.admin? ? "Admin" : "User" %></td>
+          <td class="px-4 py-3 capitalize"><%= user.role %></td>
           <td class="px-4 py-3 text-right">
             <%= link_to "Edit", edit_user_path(user), class: "text-slate-300 hover:text-white" %>
           </td>

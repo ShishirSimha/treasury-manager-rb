@@ -1,19 +1,22 @@
 class TaskPolicy < ApplicationPolicy
   def index?
-    user.admin?
+    user.can_review_tasks? || user.auditor?
   end
 
   def show?
-    user.admin?
+    index?
   end
 
   def review?
-    user.admin? && record.maker_id != user.id
+    user.can_review_tasks? && record.maker_id != user.id
   end
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      user.admin? ? scope.all : scope.none
+      return scope.none unless user.can_review_tasks? || user.auditor?
+
+      scope.joins("INNER JOIN users makers ON makers.id = tasks.maker_id")
+           .where(makers: { organization_id: user.organization_id })
     end
   end
 end

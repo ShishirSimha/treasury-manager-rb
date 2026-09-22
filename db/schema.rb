@@ -10,22 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_19_143300) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_20_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "accounts", force: :cascade do |t|
     t.string "account_type", null: false
     t.datetime "created_at", null: false
+    t.bigint "created_by_id", null: false
     t.string "currency", default: "INR", null: false
     t.string "name", null: false
     t.decimal "opening_balance", precision: 19, scale: 4, default: "0.0", null: false
+    t.bigint "organization_id", null: false
     t.string "status", default: "UNDER_REVIEW", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.index ["created_by_id"], name: "index_accounts_on_created_by_id"
+    t.index ["organization_id", "status"], name: "index_accounts_on_organization_id_and_status"
+    t.index ["organization_id"], name: "index_accounts_on_organization_id"
     t.index ["status"], name: "index_accounts_on_status"
-    t.index ["user_id", "status"], name: "index_accounts_on_user_id_and_status"
-    t.index ["user_id"], name: "index_accounts_on_user_id"
+  end
+
+  create_table "organizations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "tasks", force: :cascade do |t|
@@ -68,20 +76,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_143300) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.boolean "admin", default: false, null: false
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
+    t.bigint "organization_id", null: false
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
+    t.string "role", default: "maker", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["organization_id"], name: "index_users_on_organization_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["role"], name: "index_users_on_role"
   end
 
-  add_foreign_key "accounts", "users"
+  add_foreign_key "accounts", "organizations"
+  add_foreign_key "accounts", "users", column: "created_by_id"
   add_foreign_key "tasks", "users", column: "checker_id"
   add_foreign_key "tasks", "users", column: "maker_id"
   add_foreign_key "transactions", "accounts"
+  add_foreign_key "users", "organizations"
 end
