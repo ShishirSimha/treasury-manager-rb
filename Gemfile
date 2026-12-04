@@ -67,5 +67,5 @@ end
 gem "tailwindcss-rails", "~> 4.6"
 gem "devise", "~> 5.0"
 gem "pundit", "~> 2.5"
-gem "kaminari", "~> 1.2"
+gem "kaminari", "~> 1.3"
 gem "money", "~> 7.1"
