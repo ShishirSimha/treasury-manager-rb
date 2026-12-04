@@ -7,7 +7,7 @@ gem "propshaft"
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.1"
 # json 3.x changed JSON.parse arity; ActiveSupport 8.1 still passes options positionally.
-gem "json", "~> 2.10"
+gem "json", "~> 3.2"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
