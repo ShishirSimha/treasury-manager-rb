@@ -1,0 +1,30 @@
+<% content_for :title, "Tasks" %>
+<% content_for :boxed, true %>
+
+<h1 class="text-2xl font-semibold">Tasks</h1>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">Action</th>
+        <th class="px-4 py-3 font-medium">Taskable</th>
+        <th class="px-4 py-3 font-medium">Maker</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+        <th class="px-4 py-3 font-medium">Created</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @tasks.each do |task| %>
+        <tr>
+          <td class="px-4 py-3"><%= link_to task.action, task, class: "text-teal-300 hover:text-teal-200" %></td>
+          <td class="px-4 py-3"><%= task.taskable_type %> #<%= task.taskable_id %></td>
+          <td class="px-4 py-3"><%= task.maker.email %></td>
+          <td class="px-4 py-3"><%= status_badge task.status %></td>
+          <td class="px-4 py-3 text-slate-400"><%= l task.created_at, format: :short %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-4"><%= paginate @tasks %></div>

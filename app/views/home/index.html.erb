@@ -1,0 +1,35 @@
+<% content_for :title, "Treasury Manager" %>
+
+<section class="relative overflow-hidden bg-slate-950">
+  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(45,212,191,0.18),_transparent_55%)]"></div>
+  <div class="relative mx-auto flex min-h-[80vh] max-w-6xl flex-col justify-center px-4 py-20">
+    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-teal-300">INR treasury · maker-checker</p>
+    <h1 class="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">
+      Ledger-accurate cash control for travel operations.
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-slate-300">
+      Open accounts, post inflows and outflows, and keep every balance change behind dual control.
+      Debits increase cash. Credits decrease it. Approvals are never self-serve.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-4">
+      <%= link_to "Sign in", new_user_session_path, class: "rounded-lg bg-teal-400 px-5 py-3 font-semibold text-slate-950 hover:bg-teal-300" %>
+    </div>
+  </div>
+</section>
+
+<section class="border-t border-slate-800 bg-slate-900/40">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:grid-cols-3">
+    <div>
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-teal-300">Maker-checker</h2>
+      <p class="mt-3 text-slate-300">Creates, deactivations, and adjustments raise a task. A different checker must approve before the ledger moves.</p>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-teal-300">GAAP cash convention</h2>
+      <p class="mt-3 text-slate-300">Bank accounts are assets. Inflows debit. Outflows credit. Running balance is previous + debit − credit.</p>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-teal-300">No silent deletes</h2>
+      <p class="mt-3 text-slate-300">Transactions are voided, never destroyed. Subsequent active balances are recalculated in activation order.</p>
+    </div>
+  </div>
+</section>

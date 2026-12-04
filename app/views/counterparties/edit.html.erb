@@ -1,0 +1,8 @@
+<% content_for :title, "Edit #{@counterparty.name}" %>
+<% content_for :boxed, true %>
+
+<h1 class="text-2xl font-semibold">Edit <%= @counterparty.name %></h1>
+
+<div class="mt-6">
+  <%= render "form", counterparty: @counterparty %>
+</div>

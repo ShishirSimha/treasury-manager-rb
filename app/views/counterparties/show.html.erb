@@ -1,0 +1,51 @@
+<% content_for :title, @counterparty.name %>
+<% content_for :boxed, true %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @counterparty.name %></h1>
+    <p class="mt-1 text-slate-400 capitalize"><%= @counterparty.kind %> · <%= @counterparty.currency %></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= status_badge @counterparty.status %>
+    <% if policy(@counterparty).update? %>
+      <%= link_to "Edit", edit_counterparty_path(@counterparty), class: "rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800" %>
+    <% end %>
+  </div>
+</div>
+
+<%= render "pending_task", task: @pending_task %>
+
+<% if @counterparty.pending_bank_details.present? %>
+  <div class="mt-6 rounded-xl border border-amber-700/50 bg-amber-500/10 p-4">
+    <p class="text-sm font-semibold text-amber-200">Staged bank details</p>
+    <p class="mt-1 text-sm text-slate-300">These replace the live bank details only after a checker approves.</p>
+    <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+      <% @counterparty.pending_bank_details.each do |field, value| %>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-400"><%= field.humanize %></dt>
+          <dd class="mt-1 font-mono"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+<% end %>
+
+<dl class="mt-6 grid gap-4 sm:grid-cols-2">
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Bank</dt>
+    <dd class="mt-1"><%= @counterparty.bank_name %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Account number</dt>
+    <dd class="mt-1 font-mono"><%= @counterparty.account_number %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">IFSC</dt>
+    <dd class="mt-1 font-mono"><%= @counterparty.ifsc %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Currency</dt>
+    <dd class="mt-1"><%= @counterparty.currency %></dd>
+  </div>
+</dl>

@@ -1,0 +1,42 @@
+<% content_for :title, @payment.reference %>
+<% content_for :boxed, true %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @payment.reference %></h1>
+    <p class="mt-1 text-slate-400"><%= @payment.payment_date %> · <%= @payment.counterparty.name %></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= status_badge @payment.status %>
+    <% if policy(@payment).update? %>
+      <%= link_to "Edit description", edit_payment_path(@payment), class: "rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800" %>
+    <% end %>
+  </div>
+</div>
+
+<%= render "pending_task", task: @pending_task %>
+
+<dl class="mt-6 grid gap-4 sm:grid-cols-2">
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Amount</dt>
+    <dd class="mt-1 font-mono text-lg text-teal-300"><%= format_money @payment.amount_money %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Account</dt>
+    <dd class="mt-1"><%= link_to @payment.account.name, @payment.account, class: "text-teal-300 hover:text-teal-200" %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Counterparty</dt>
+    <dd class="mt-1"><%= link_to @payment.counterparty.name, @payment.counterparty, class: "text-teal-300 hover:text-teal-200" %></dd>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <dt class="text-xs uppercase tracking-wide text-slate-400">Description</dt>
+    <dd class="mt-1"><%= @payment.description.presence || "—" %></dd>
+  </div>
+</dl>
+
+<% if @payment.ledger_transaction %>
+  <p class="mt-6">
+    <%= link_to "View ledger entry", account_transaction_path(@payment.account, @payment.ledger_transaction), class: "text-teal-300 hover:text-teal-200" %>
+  </p>
+<% end %>

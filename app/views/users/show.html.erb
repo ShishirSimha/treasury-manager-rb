@@ -1,0 +1,17 @@
+<% content_for :title, @user.email %>
+<% content_for :boxed, true %>
+
+<div class="flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @user.email %></h1>
+    <p class="mt-1 text-slate-400 capitalize"><%= @user.role %></p>
+  </div>
+  <div class="flex gap-3">
+    <% if policy(@user).update? %>
+      <%= link_to "Edit", edit_user_path(@user), class: "rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800" %>
+    <% end %>
+    <% if policy(@user).destroy? %>
+      <%= button_to "Delete", @user, method: :delete, class: "rounded-lg border border-rose-700 px-4 py-2 text-sm text-rose-200 hover:bg-rose-950", data: { turbo_confirm: "Delete this user?" } %>
+    <% end %>
+  </div>
+</div>

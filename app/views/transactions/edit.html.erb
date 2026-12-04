@@ -1,0 +1,21 @@
+<% content_for :title, "Edit transaction" %>
+<% content_for :boxed, true %>
+
+<h1 class="text-2xl font-semibold">Edit transaction</h1>
+<p class="mt-2 text-sm text-slate-400">Only description and category can change. Amount, type, date, and currency are immutable.</p>
+
+<%= form_with model: [@account, @transaction], class: "mt-6 max-w-lg space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6" do |f| %>
+  <%= render "errors", resource: @transaction %>
+
+  <div>
+    <%= f.label :category, class: "block text-sm text-slate-300" %>
+    <%= f.select :category, Transaction::CATEGORIES, {}, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :description, class: "block text-sm text-slate-300" %>
+    <%= f.text_field :description, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <%= f.submit "Save", class: "rounded-lg bg-teal-400 px-4 py-2 font-semibold text-slate-950 hover:bg-teal-300" %>
+<% end %>

@@ -1,0 +1,26 @@
+owners_checking:
+  organization: acme
+  created_by: maker
+  name: Operating
+  account_type: checking
+  opening_balance: 1000.00
+  currency: INR
+  status: APPROVED
+
+owners_review:
+  organization: acme
+  created_by: maker
+  name: New savings
+  account_type: savings
+  opening_balance: 250.00
+  currency: INR
+  status: UNDER_REVIEW
+
+other_checking:
+  organization: other_co
+  created_by: outsider
+  name: Other bank
+  account_type: checking
+  opening_balance: 50.00
+  currency: INR
+  status: APPROVED

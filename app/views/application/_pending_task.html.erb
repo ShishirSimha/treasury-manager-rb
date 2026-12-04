@@ -1,0 +1,19 @@
+<% if task.present? && task.pending? %>
+  <div class="mt-6 rounded-xl border border-amber-700/50 bg-amber-500/10 p-4">
+    <p class="text-sm font-semibold text-amber-200">Pending <%= task.action.downcase %> task</p>
+    <% if policy(task).review? %>
+      <p class="mt-1 text-sm text-slate-300">You can approve or reject this as a checker. The maker was <%= task.maker.email %>.</p>
+      <div class="mt-4 flex flex-wrap items-start gap-4">
+        <%= button_to "Approve", approve_task_path(task), method: :patch, class: "rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 hover:bg-emerald-400" %>
+        <%= form_with model: task, url: reject_task_path(task), method: :patch, class: "flex flex-1 flex-col gap-2 sm:max-w-md" do |f| %>
+          <%= f.text_area :comment, rows: 2, placeholder: "Rejection comment (required)", class: "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" %>
+          <%= f.submit "Reject", class: "rounded-lg border border-rose-700 px-4 py-2 font-semibold text-rose-200 hover:bg-rose-950" %>
+        <% end %>
+      </div>
+    <% elsif current_user.auditor? %>
+      <p class="mt-1 text-sm text-slate-300">Read-only. A checker must approve this task. <%= link_to "View task", task_path(task), class: "text-teal-300 hover:text-teal-200" %></p>
+    <% else %>
+      <p class="mt-1 text-sm text-slate-300">Waiting for a checker — you cannot approve your own task.</p>
+    <% end %>
+  </div>
+<% end %>

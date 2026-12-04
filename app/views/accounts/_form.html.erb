@@ -1,0 +1,27 @@
+<%= form_with model: account, class: "max-w-lg space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6" do |f| %>
+  <%= render "errors", resource: account %>
+
+  <div>
+    <%= f.label :name, class: "block text-sm text-slate-300" %>
+    <%= f.text_field :name, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :account_type, class: "block text-sm text-slate-300" %>
+    <%= f.select :account_type, Account::ACCOUNT_TYPES.map { |t| [t.tr("_", " ").titleize, t] }, {}, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <% if account.new_record? %>
+    <div>
+      <%= f.label :opening_balance, class: "block text-sm text-slate-300" %>
+      <%= f.number_field :opening_balance, step: "0.01", value: account.opening_balance || 0, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+    </div>
+
+    <div>
+      <%= f.label :currency, class: "block text-sm text-slate-300" %>
+      <%= f.text_field :currency, value: account.currency.presence || "INR", class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+    </div>
+  <% end %>
+
+  <%= f.submit class: "rounded-lg bg-teal-400 px-4 py-2 font-semibold text-slate-950 hover:bg-teal-300" %>
+<% end %>

@@ -1,0 +1,79 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Creates labels + issues from github-project-import.csv and optionally
+# adds them to a GitHub Project. Requires: gh auth login
+#
+#   bin/import-github-issues
+#   bin/import-github-issues --project 1 --owner ShishirSimha
+
+require "csv"
+require "open3"
+require "shellwords"
+
+ROOT = File.expand_path("..", __dir__)
+CSV_PATH = File.join(ROOT, "github-project-import.csv")
+GH = ENV.fetch("GH", "gh")
+
+LABELS = {
+  "core-tms" => "0E8A16",
+  "foundation" => "1D76DB",
+  "access" => "5319E7",
+  "checker-ux" => "FBCA04",
+  "audit" => "BFDADC",
+  "counterparty" => "D93F0B",
+  "payments" => "006B75",
+  "dashboard" => "C5DEF5",
+  "tests" => "E99695"
+}.freeze
+
+def sh!(*args)
+  stdout, stderr, status = Open3.capture3(*args)
+  abort("#{args.shelljoin}\n#{stderr}") unless status.success?
+  stdout
+end
+
+def sh_ok?(*args)
+  _stdout, _stderr, status = Open3.capture3(*args)
+  status.success?
+end
+
+project_number = nil
+owner = nil
+ARGV.each_cons(2) do |flag, value|
+  project_number = value if flag == "--project"
+  owner = value if flag == "--owner"
+end
+
+abort("gh is not authenticated. Run: gh auth login") unless sh_ok?(GH, "auth", "status")
+
+Dir.chdir(ROOT)
+
+LABELS.each do |name, color|
+  puts "label #{name}"
+  Open3.capture3(GH, "label", "create", name, "--color", color, "--force")
+end
+
+created = []
+CSV.foreach(CSV_PATH, headers: true) do |row|
+  title = row.fetch("Title")
+  body = row.fetch("Body")
+  labels = row.fetch("Labels").to_s.split(",").map(&:strip).reject(&:empty?)
+  cmd = [ GH, "issue", "create", "--title", title, "--body", body ]
+  labels.each { |lab| cmd += [ "--label", lab ] }
+  puts "issue #{title}"
+  url = sh!(*cmd).strip
+  created << url
+  sleep 0.4
+end
+
+if project_number
+  owner ||= sh!(GH, "api", "user", "--jq", ".login").strip
+  created.each do |url|
+    puts "project add #{url}"
+    sh!(GH, "project", "item-add", project_number, "--owner", owner, "--url", url)
+  end
+end
+
+puts "created #{created.size} issues"
+created.each { |url| puts url }

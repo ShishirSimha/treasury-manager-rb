@@ -1,0 +1,21 @@
+supplier:
+  organization: acme
+  created_by: maker
+  kind: supplier
+  name: Himalaya Hotels
+  bank_name: HDFC Bank
+  account_number: "1234567890"
+  ifsc: HDFC0001234
+  currency: INR
+  status: APPROVED
+
+review_supplier:
+  organization: acme
+  created_by: maker
+  kind: supplier
+  name: Pending Supplier
+  bank_name: State Bank
+  account_number: "5555555555"
+  ifsc: SBIN0001234
+  currency: INR
+  status: UNDER_REVIEW
