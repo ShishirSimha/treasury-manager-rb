@@ -54,7 +54,10 @@ class TransactionsController < ApplicationController
 
   def void
     authorize @transaction, :void?
-    Transactions::Voider.new(@transaction).call
+    Transaction.transaction do
+      Transactions::Voider.new(@transaction).call
+      audit!("transaction.void", @transaction, { "reference_id" => @transaction.reference_id })
+    end
     redirect_to account_transaction_path(@transaction.account, @transaction), notice: "Transaction voided."
   end
 

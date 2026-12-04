@@ -54,6 +54,15 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_match "OPENING-FIXTURE", response.body
   end
 
+  test "void writes an audit log" do
+    sign_in users(:maker)
+    assert_difference("AuditLog.where(action: 'transaction.void').count") do
+      patch void_transaction_path(transactions(:opening))
+    end
+    assert_equal "VOID", transactions(:opening).reload.status
+    assert_equal users(:maker), AuditLog.order(:id).last.actor
+  end
+
   test "void requires an active transaction" do
     sign_in users(:maker)
     pending = Transactions::Creator.new(

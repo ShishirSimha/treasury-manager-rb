@@ -4,7 +4,7 @@ class Task < ApplicationRecord
   belongs_to :checker, class_name: "User", optional: true
 
   STATUSES = %w[PENDING APPROVED REJECTED].freeze
-  ACTIONS  = %w[CREATE DEACTIVATE ADJUSTMENT].freeze
+  ACTIONS  = %w[CREATE DEACTIVATE ADJUSTMENT PAY CHANGE_BANK].freeze
 
   validates :status, inclusion: { in: STATUSES }
   validates :action, inclusion: { in: ACTIONS }

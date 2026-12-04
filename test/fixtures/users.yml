@@ -27,3 +27,9 @@ other:
   email: other@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
   role: maker
+
+outsider:
+  organization: other_co
+  email: outsider@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: maker

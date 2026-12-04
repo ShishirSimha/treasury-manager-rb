@@ -13,6 +13,9 @@
     <% if policy(@account).deactivate? %>
       <%= button_to "Request deactivation", deactivate_account_path(@account), method: :patch, class: "rounded-lg border border-amber-700 px-4 py-2 text-sm text-amber-200 hover:bg-amber-950", data: { turbo_confirm: "Request deactivation of this account?" } %>
     <% end %>
+    <% if policy(Payment).create? && @account.approved? %>
+      <%= link_to "New payment", new_payment_path(account_id: @account.id), class: "rounded-lg border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-200 hover:bg-teal-950" %>
+    <% end %>
     <% if policy(Transaction.new(account: @account)).create? && @account.approved? %>
       <%= link_to "New transaction", new_account_transaction_path(@account), class: "rounded-lg bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-300" %>
     <% end %>

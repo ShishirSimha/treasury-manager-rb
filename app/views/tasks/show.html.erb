@@ -26,14 +26,8 @@
   <% end %>
 </dl>
 
-<% if @task.taskable.is_a?(Account) %>
-  <p class="mt-6">
-    <%= link_to "View account", account_path(@task.taskable), class: "text-teal-300 hover:text-teal-200" %>
-  </p>
-<% elsif @task.taskable.is_a?(Transaction) %>
-  <p class="mt-6">
-    <%= link_to "View transaction", account_transaction_path(@task.taskable.account, @task.taskable), class: "text-teal-300 hover:text-teal-200" %>
-  </p>
+<% if (record_link = taskable_link(@task.taskable)) %>
+  <p class="mt-6"><%= record_link %></p>
 <% end %>
 
 <% if @task.pending? && policy(@task).review? %>

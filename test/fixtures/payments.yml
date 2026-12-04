@@ -1,0 +1,11 @@
+hotel_payout:
+  organization: acme
+  account: owners_checking
+  counterparty: supplier
+  created_by: maker
+  amount: 125.50
+  currency: INR
+  payment_date: <%= Date.current %>
+  description: Hotel payout
+  reference: HOTEL-1
+  status: PENDING

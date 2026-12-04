@@ -25,6 +25,7 @@ class AccountsController < ApplicationController
     Account.transaction do
       @account.save!
       @account.tasks.create!(maker: current_user, action: "CREATE")
+      audit!("account.create", @account, { "name" => @account.name })
     end
     redirect_to @account, notice: "Account submitted for review."
   rescue ActiveRecord::RecordInvalid
@@ -52,7 +53,10 @@ class AccountsController < ApplicationController
 
   def deactivate
     authorize @account
-    @account.request_deactivation!(by: current_user)
+    Account.transaction do
+      @account.request_deactivation!(by: current_user)
+      audit!("account.deactivate_requested", @account)
+    end
     redirect_to @account, notice: "Deactivation submitted for review."
   rescue ArgumentError => e
     redirect_to @account, alert: e.message

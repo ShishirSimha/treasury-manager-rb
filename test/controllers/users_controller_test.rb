@@ -16,6 +16,10 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal organizations(:acme), created.organization
     assert_equal "maker", created.role
     assert_redirected_to user_path(created)
+    log = AuditLog.order(:id).last
+    assert_equal "user.create", log.action
+    assert_equal created, log.auditable
+    assert_equal "127.0.0.1", log.ip
   end
 
   test "maker cannot grant themselves admin" do

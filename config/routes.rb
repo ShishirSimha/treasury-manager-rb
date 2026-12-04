@@ -5,6 +5,11 @@ Rails.application.routes.draw do
 
   root "home#index"
 
+  resource :cash_position, only: :show, controller: "cash_position"
+  resources :audit_logs, only: :index
+  resources :counterparties, except: [ :destroy ]
+  resources :payments, except: [ :destroy ]
+
   resources :users
 
   resources :tasks, only: %i[index show] do

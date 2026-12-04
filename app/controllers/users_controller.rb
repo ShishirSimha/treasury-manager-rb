@@ -18,11 +18,13 @@ class UsersController < ApplicationController
   def create
     @user = current_user.organization.users.build(user_params)
     authorize @user
-    if @user.save
-      redirect_to @user, notice: "User created."
-    else
-      render :new, status: :unprocessable_entity
+    User.transaction do
+      @user.save!
+      audit!("user.create", @user, { "role" => @user.role })
     end
+    redirect_to @user, notice: "User created."
+  rescue ActiveRecord::RecordInvalid
+    render :new, status: :unprocessable_entity
   end
 
   def edit

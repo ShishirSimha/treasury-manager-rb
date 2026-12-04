@@ -1,0 +1,40 @@
+<% content_for :title, "Counterparties" %>
+<% content_for :boxed, true %>
+
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Counterparties</h1>
+  <% if policy(Counterparty).create? %>
+    <%= link_to "New counterparty", new_counterparty_path, class: "rounded-lg bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-300" %>
+  <% end %>
+</div>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">Name</th>
+        <th class="px-4 py-3 font-medium">Kind</th>
+        <th class="px-4 py-3 font-medium">Bank</th>
+        <th class="px-4 py-3 font-medium">IFSC</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @counterparties.each do |counterparty| %>
+        <tr>
+          <td class="px-4 py-3"><%= link_to counterparty.name, counterparty, class: "text-teal-300 hover:text-teal-200" %></td>
+          <td class="px-4 py-3 capitalize"><%= counterparty.kind %></td>
+          <td class="px-4 py-3"><%= counterparty.bank_name %></td>
+          <td class="px-4 py-3 font-mono"><%= counterparty.ifsc %></td>
+          <td class="px-4 py-3"><%= status_badge counterparty.status %></td>
+        </tr>
+      <% end %>
+      <% if @counterparties.empty? %>
+        <tr>
+          <td colspan="5" class="px-4 py-8 text-center text-slate-400">No counterparties yet.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-4"><%= paginate @counterparties %></div>

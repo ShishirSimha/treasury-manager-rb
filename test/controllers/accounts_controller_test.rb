@@ -12,8 +12,15 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to account_path(account)
   end
 
-  test "after sign in landing is accounts" do
+  test "after sign in landing is cash position" do
     post user_session_path, params: { user: { email: users(:maker).email, password: "password123" } }
-    assert_redirected_to accounts_path
+    assert_redirected_to cash_position_path
+  end
+
+  test "auditor does not see new account" do
+    sign_in users(:auditor)
+    get accounts_path
+    assert_response :success
+    assert_select "a[href=?]", new_account_path, count: 0
   end
 end

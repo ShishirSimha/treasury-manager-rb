@@ -1,0 +1,60 @@
+<% content_for :title, "Cash position" %>
+<% content_for :boxed, true %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold">Cash position</h1>
+    <p class="mt-1 text-slate-400"><%= current_user.organization.name %></p>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-3">
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Pending payments</p>
+    <p class="mt-2 font-mono text-2xl text-amber-200"><%= @pending_payments_count %></p>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Pending tasks</p>
+    <p class="mt-2 font-mono text-2xl text-amber-200"><%= @pending_tasks_count %></p>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Totals</p>
+    <div class="mt-2 space-y-1">
+      <% if @totals.empty? %>
+        <p class="text-slate-400">No accounts yet.</p>
+      <% else %>
+        <% @totals.each do |currency, money| %>
+          <p class="font-mono text-lg text-teal-300"><%= format_money money %> <span class="text-sm text-slate-400"><%= currency %></span></p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="mt-8 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">Account</th>
+        <th class="px-4 py-3 font-medium">Currency</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+        <th class="px-4 py-3 font-medium text-right">Book balance</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @accounts.each do |account| %>
+        <tr>
+          <td class="px-4 py-3"><%= link_to account.name, account, class: "text-teal-300 hover:text-teal-200" %></td>
+          <td class="px-4 py-3"><%= account.currency %></td>
+          <td class="px-4 py-3"><%= status_badge account.status %></td>
+          <td class="px-4 py-3 text-right font-mono"><%= format_money account.current_balance %></td>
+        </tr>
+      <% end %>
+      <% if @accounts.empty? %>
+        <tr>
+          <td colspan="4" class="px-4 py-8 text-center text-slate-400">No bank accounts yet.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,9 @@
+<% content_for :title, "New counterparty" %>
+<% content_for :boxed, true %>
+
+<h1 class="text-2xl font-semibold">New counterparty</h1>
+<p class="mt-2 text-sm text-slate-400">The beneficiary stays under review until a different checker approves it. Payments can target it only after approval.</p>
+
+<div class="mt-6">
+  <%= render "form", counterparty: @counterparty %>
+</div>

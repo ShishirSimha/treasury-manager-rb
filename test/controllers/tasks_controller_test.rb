@@ -3,7 +3,9 @@ require "test_helper"
 class TasksControllerTest < ActionDispatch::IntegrationTest
   test "reject without comment redirects with alert and does not 422" do
     sign_in users(:checker)
-    patch reject_task_path(tasks(:create_review)), params: { task: { comment: "" } }
+    assert_no_difference("AuditLog.count") do
+      patch reject_task_path(tasks(:create_review)), params: { task: { comment: "" } }
+    end
     assert_response :redirect
     assert_redirected_to task_path(tasks(:create_review))
     assert_equal "Comment is required to reject a task.", flash[:alert]
@@ -19,7 +21,9 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
   test "checker can approve another user's task" do
     sign_in users(:checker)
-    patch approve_task_path(tasks(:create_review))
+    assert_difference("AuditLog.where(action: 'task.approve').count") do
+      patch approve_task_path(tasks(:create_review))
+    end
     assert_redirected_to task_path(tasks(:create_review))
     assert_equal "APPROVED", tasks(:create_review).reload.status
     assert_equal "APPROVED", accounts(:owners_review).reload.status

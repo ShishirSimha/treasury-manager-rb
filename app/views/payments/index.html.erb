@@ -1,0 +1,42 @@
+<% content_for :title, "Payments" %>
+<% content_for :boxed, true %>
+
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Payments</h1>
+  <% if policy(Payment).create? %>
+    <%= link_to "New payment", new_payment_path, class: "rounded-lg bg-teal-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-300" %>
+  <% end %>
+</div>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">Date</th>
+        <th class="px-4 py-3 font-medium">Reference</th>
+        <th class="px-4 py-3 font-medium">Counterparty</th>
+        <th class="px-4 py-3 font-medium">Account</th>
+        <th class="px-4 py-3 font-medium text-right">Amount</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @payments.each do |payment| %>
+        <tr>
+          <td class="px-4 py-3"><%= payment.payment_date %></td>
+          <td class="px-4 py-3"><%= link_to payment.reference, payment, class: "text-teal-300 hover:text-teal-200" %></td>
+          <td class="px-4 py-3"><%= payment.counterparty.name %></td>
+          <td class="px-4 py-3"><%= payment.account.name %></td>
+          <td class="px-4 py-3 text-right font-mono"><%= format_money payment.amount_money %></td>
+          <td class="px-4 py-3"><%= status_badge payment.status %></td>
+        </tr>
+      <% end %>
+      <% if @payments.empty? %>
+        <tr>
+          <td colspan="6" class="px-4 py-8 text-center text-slate-400">No payments yet.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-4"><%= paginate @payments %></div>

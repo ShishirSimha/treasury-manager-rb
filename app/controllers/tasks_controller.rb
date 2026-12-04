@@ -12,8 +12,13 @@ class TasksController < ApplicationController
 
   def approve
     authorize @task, :review?
-    @task.approve!(by: current_user)
+    Task.transaction do
+      @task.approve!(by: current_user)
+      audit!("task.approve", @task, task_changeset)
+    end
     redirect_to @task, notice: "Task approved."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @task, alert: e.record.errors.full_messages.to_sentence.presence || "Approval failed."
   end
 
   def reject
@@ -24,7 +29,10 @@ class TasksController < ApplicationController
       return
     end
 
-    @task.reject!(by: current_user, comment: comment)
+    Task.transaction do
+      @task.reject!(by: current_user, comment: comment)
+      audit!("task.reject", @task, task_changeset.merge("comment" => comment))
+    end
     redirect_to @task, notice: "Task rejected."
   end
 
@@ -32,5 +40,13 @@ class TasksController < ApplicationController
 
   def set_task
     @task = policy_scope(Task).find(params[:id])
+  end
+
+  def task_changeset
+    {
+      "task_action" => @task.action,
+      "taskable_type" => @task.taskable_type,
+      "taskable_id" => @task.taskable_id
+    }
   end
 end

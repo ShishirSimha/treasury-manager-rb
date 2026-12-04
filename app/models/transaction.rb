@@ -2,6 +2,7 @@ class Transaction < ApplicationRecord
   include TwoDecimalMoney
 
   belongs_to :account
+  belongs_to :payment, optional: true, inverse_of: :ledger_transaction
   has_many :tasks, as: :taskable, dependent: :destroy
 
   TYPES = %w[OPENING INFLOW OUTFLOW ADJUSTMENT].freeze

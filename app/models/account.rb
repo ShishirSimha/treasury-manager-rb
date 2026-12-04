@@ -5,6 +5,7 @@ class Account < ApplicationRecord
   belongs_to :created_by, class_name: "User"
   has_many :tasks, as: :taskable, dependent: :destroy
   has_many :transactions, dependent: :destroy
+  has_many :payments, dependent: :restrict_with_error
 
   ACCOUNT_TYPES = %w[checking savings credit money_market].freeze
   STATUSES = %w[UNDER_REVIEW APPROVED REJECTED PENDING_DEACTIVATION DEACTIVATED].freeze

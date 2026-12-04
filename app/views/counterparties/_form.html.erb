@@ -1,0 +1,39 @@
+<%= form_with model: counterparty, class: "max-w-lg space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6" do |f| %>
+  <%= render "errors", resource: counterparty %>
+
+  <% if counterparty.bank_details_locked? %>
+    <p class="text-sm text-slate-400">Name and kind save immediately. Bank detail changes stay staged until a different checker approves them.</p>
+  <% end %>
+
+  <div>
+    <%= f.label :name, class: "block text-sm text-slate-300" %>
+    <%= f.text_field :name, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :kind, class: "block text-sm text-slate-300" %>
+    <%= f.select :kind, Counterparty::KINDS.map { |kind| [ kind.humanize, kind ] }, {}, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :bank_name, class: "block text-sm text-slate-300" %>
+    <%= f.text_field :bank_name, value: counterparty.bank_field("bank_name"), class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :account_number, class: "block text-sm text-slate-300" %>
+    <%= f.text_field :account_number, value: counterparty.bank_field("account_number"), class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :ifsc, "IFSC", class: "block text-sm text-slate-300" %>
+    <%= f.text_field :ifsc, value: counterparty.bank_field("ifsc"), class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <div>
+    <%= f.label :currency, class: "block text-sm text-slate-300" %>
+    <%= f.text_field :currency, value: counterparty.bank_field("currency"), class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100" %>
+  </div>
+
+  <%= f.submit class: "rounded-lg bg-teal-400 px-4 py-2 font-semibold text-slate-950 hover:bg-teal-300" %>
+<% end %>

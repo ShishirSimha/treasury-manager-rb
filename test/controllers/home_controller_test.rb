@@ -7,9 +7,9 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", /Ledger-accurate cash control/
   end
 
-  test "signed-in users are redirected to accounts" do
+  test "signed-in users are redirected to cash position" do
     sign_in users(:maker)
     get root_path
-    assert_redirected_to accounts_path
+    assert_redirected_to cash_position_path
   end
 end

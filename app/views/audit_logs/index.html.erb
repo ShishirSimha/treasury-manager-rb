@@ -1,0 +1,40 @@
+<% content_for :title, "Audit log" %>
+<% content_for :boxed, true %>
+
+<h1 class="text-2xl font-semibold">Audit log</h1>
+
+<div class="mt-6 overflow-hidden rounded-xl border border-slate-800">
+  <table class="min-w-full divide-y divide-slate-800 text-sm">
+    <thead class="bg-slate-900/80 text-left text-slate-400">
+      <tr>
+        <th class="px-4 py-3 font-medium">When</th>
+        <th class="px-4 py-3 font-medium">Actor</th>
+        <th class="px-4 py-3 font-medium">Action</th>
+        <th class="px-4 py-3 font-medium">Record</th>
+        <th class="px-4 py-3 font-medium">IP</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      <% @audit_logs.each do |log| %>
+        <tr class="align-top">
+          <td class="px-4 py-3 text-slate-400"><%= l log.created_at, format: :short %></td>
+          <td class="px-4 py-3"><%= log.actor&.email || "—" %></td>
+          <td class="px-4 py-3">
+            <%= log.action %>
+            <% if log.changeset.present? %>
+              <pre class="mt-1 max-w-md overflow-x-auto text-xs text-slate-400"><%= log.changeset.to_json %></pre>
+            <% end %>
+          </td>
+          <td class="px-4 py-3"><%= log.auditable_type %> #<%= log.auditable_id %></td>
+          <td class="px-4 py-3 text-slate-400"><%= log.ip.presence || "—" %></td>
+        </tr>
+      <% end %>
+      <% if @audit_logs.empty? %>
+        <tr>
+          <td colspan="5" class="px-4 py-8 text-center text-slate-400">No audit events yet.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-4"><%= paginate @audit_logs %></div>

@@ -4,11 +4,17 @@
       Treasury Manager
     <% end %>
 
-    <div class="flex items-center gap-4 text-sm">
+    <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm">
       <% if user_signed_in? %>
+        <%= link_to "Cash position", cash_position_path, class: "text-slate-300 hover:text-white" %>
         <%= link_to "Accounts", accounts_path, class: "text-slate-300 hover:text-white" %>
+        <%= link_to "Counterparties", counterparties_path, class: "text-slate-300 hover:text-white" %>
+        <%= link_to "Payments", payments_path, class: "text-slate-300 hover:text-white" %>
         <% if current_user.admin? %>
           <%= link_to "Users", users_path, class: "text-slate-300 hover:text-white" %>
+        <% end %>
+        <% if current_user.admin? || current_user.auditor? %>
+          <%= link_to "Audit log", audit_logs_path, class: "text-slate-300 hover:text-white" %>
         <% end %>
         <% if current_user.can_review_tasks? || current_user.auditor? %>
           <%= link_to tasks_path, class: "relative text-slate-300 hover:text-white" do %>
